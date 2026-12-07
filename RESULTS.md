@@ -99,9 +99,32 @@ all listed firms incl. small/mid caps, no weight caps) and their big wins (e.g. 
 +53% vs XLK-led top-3 +20%) are not available in the SPDR products. Top-2 / quarterly variants range
 -0.8% to +1.3%/yr - noise around zero. **Do not trade sector rotation with real money on this evidence.**
 
+## 7. Corporate insider buying (SEC Form 4, 2010-2026; `python -m stratlab.insiders test`)
+
+29,179 open-market purchases (officers/directors, >= $25k, price >= $5) in 2,264 stocks with Yahoo prices.
+Entry the trading day after the filing is public. Control = the same stocks bought on random dates
+(Yahoo lacks 1,725 mostly-delisted tickers; the control carries the same survivorship bias).
+
+| 12-month excess return | vs SPY mean | vs SPY median | beat SPY | vs IWM mean | vs IWM median |
+|---|---|---|---|---|---|
+| Control: same stocks, random dates | -1.9% | -7.8% | 39% | +1.5% | -3.7% |
+| All officer/director buys | +1.9% | -4.1% | 44% | +3.1% | -1.4% |
+| CEO/CFO buy >= $100k | +0.7% | -5.7% | 43% | - | - |
+| Cluster (3+ insiders in 30 days) | +2.8% | -4.2% | 45% | +2.9% | -1.9% |
+| Cluster incl. CEO/CFO | +3.9% | -4.5% | 44% | +3.8% | -2.3% |
+
+Insider buys do carry information (~2-4 pts/yr better than random dates in the same stocks), but:
+- **Long-only, they lose to SPY**: the typical (median) signal trails SPY by ~4% over 12 months.
+- **Hedged against small caps (IWM) the typical signal is still negative**; the mean is lifted by a few big winners.
+- **The edge has faded**: cluster buys beat IWM by +1.4% (6m median) in 2010-18 but trailed by -4.7% in 2019-26.
+
+Not tradeable as a standalone strategy.
+
+## Overall conclusion so far
+Factor tilts, Congress copying, sector rotation on real ETFs and insider buying all fail to reliably
+beat a plain S&P 500 index fund after costs, using tradable instruments and no hindsight.
+
 ## Next steps
-1. Corporate insider buying (Form 4, filed within 2 business days): SEC EDGAR publishes free bulk
-   insider-transaction data sets; walk-forward test cluster buys vs SPY.
-2. Expand `congress.py` to the most-traded ~50-100 stocks for fair member rankings.
-3. Paper-trade any candidate for 2-3 months before real money. Until one survives, a plain index fund
+1. Expand `congress.py` to the most-traded ~50-100 stocks for fair member rankings.
+2. Paper-trade any candidate for 2-3 months before real money. Until one survives, a plain index fund
    (SPY/VOO) remains the benchmark to beat.
