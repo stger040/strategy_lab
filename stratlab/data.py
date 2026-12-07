@@ -96,6 +96,21 @@ def weekly_adjusted(symbol: str) -> pd.Series:
     return df.set_index("timestamp")["adjusted close"].sort_index()
 
 
+def yahoo_daily(symbols: list[str], refresh: bool = False) -> pd.DataFrame:
+    """Daily dividend-adjusted closes from Yahoo Finance (unofficial API via yfinance; free, no key).
+    Cached to data/prices/yahoo.csv; pass refresh=True to re-download through today."""
+    path = DATA / "prices" / "yahoo.csv"
+    if path.exists() and not refresh:
+        df = pd.read_csv(path, index_col=0, parse_dates=True)
+        if set(symbols) <= set(df.columns):
+            return df[symbols]
+    import yfinance as yf
+    df = yf.download(" ".join(symbols), start="1998-12-01", auto_adjust=True, progress=False)["Close"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(path)
+    return df[symbols]
+
+
 def congress_trades(symbol: str | None = None, bioguide_id: str | None = None) -> list[dict]:
     """Congressional trade disclosures (House + Senate) for one stock or one member."""
     key = symbol.upper() if symbol else bioguide_id

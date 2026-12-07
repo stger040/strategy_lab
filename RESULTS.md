@@ -1,4 +1,4 @@
-# Results (data through Sep 2026; run 2026-12-07)
+# Results (Ken French data through Sep 2026; ETF prices through Dec 2026; run 2026-12-07)
 
 Not investment advice. Backtests are hypothetical; past performance doesn't guarantee future results.
 
@@ -69,7 +69,39 @@ best: their good results looked more like luck (or one stock's run) than repeata
 also make few trades per year in these 7 stocks (1-36), so samples are small - **re-run as more stocks
 are added before drawing a final conclusion.**
 
+## 5. Congress filing speed: does copying fast filers help? (7 stocks, 2,668 trades)
+
+Median delay from trade to public filing is **25 days**; only 10% are filed within 7 days, 13% after
+the 45-day deadline. Seeing trades earlier than the filing is not legally possible.
+
+| Filed within | Trades | Copy edge 3m | 6m | 12m |
+|---|---|---|---|---|
+| 7 days | 275 | +1.9% | +2.9% | +1.6% |
+| 8-30 days | 1,472 | -0.6% | -1.3% | -1.1% |
+| >30 days | 921 | -1.3% | -2.4% | -2.3% |
+
+Speed helps, but even the fastest filers give only ~2%/yr on a thin sample. Not worth automating.
+
+## 6. Industry momentum on the actual sector ETFs (`python -m stratlab.sectors`)
+
+Same rule (hold the top 3 sectors by 12-month return, skip latest month, monthly) on Ken French's
+12 industries vs on the SPDR sector ETFs you can actually buy (Yahoo prices, 2000-2026):
+
+| | CAGR | vs SPY/yr | 10y windows ahead |
+|---|---|---|---|
+| SPY | 8.0% | - | - |
+| Equal-weight all 11 sector ETFs | 8.6% | +0.6% | - |
+| **Top 3 sector ETFs (real, tradable)** | **8.5%** | **+0.5%** | **26%** |
+| Top 3 French industries (same years) | 10.9% | +2.9% | 100% |
+
+**The edge does not transfer to the ETFs.** French industry portfolios are built differently (SIC codes,
+all listed firms incl. small/mid caps, no weight caps) and their big wins (e.g. 2020 business equipment
++53% vs XLK-led top-3 +20%) are not available in the SPDR products. Top-2 / quarterly variants range
+-0.8% to +1.3%/yr - noise around zero. **Do not trade sector rotation with real money on this evidence.**
+
 ## Next steps
-1. Validate industry momentum on the 11 sector ETFs' actual prices.
-2. Expand `congress.py` to the most-traded ~50–100 stocks (or a bulk data source) for fair member rankings.
-3. Paper-trade the best candidate for 2–3 months before any real money.
+1. Corporate insider buying (Form 4, filed within 2 business days): SEC EDGAR publishes free bulk
+   insider-transaction data sets; walk-forward test cluster buys vs SPY.
+2. Expand `congress.py` to the most-traded ~50-100 stocks for fair member rankings.
+3. Paper-trade any candidate for 2-3 months before real money. Until one survives, a plain index fund
+   (SPY/VOO) remains the benchmark to beat.
