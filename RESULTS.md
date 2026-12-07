@@ -52,6 +52,23 @@ rankings need trades across hundreds of stocks before they say anything about sk
 (Feb 2023) to 2026-12-04 vs +87.4% for SPY, about +2%/yr after fees, largely explained by its heavy
 tech weighting. KRUZ (the Republican version) stopped trading in March 2025.
 
+## 4. Can you pick the "top 3" members in advance and profit by copying them? (walk-forward)
+
+`python -m stratlab.copytrade NVDA MSFT AAPL AMZN GOOGL META TSLA` - each January, rank members
+only on trades whose 12-month outcome was already known (min 8 trades), take the top 3, then copy
+their trades disclosed that year, entering on the **filing date**. 2,849 trades, 7 stocks, 2020-2026.
+
+| Edge vs SPY per copied trade | Hold 6 months | Hold 12 months |
+|---|---|---|
+| Copy the past top-3 | -7.7% | -21.1% |
+| Copy every member | -1.9% | -1.8% |
+| Copy the past bottom-3 | -1.2% | +4.8% |
+
+Past "leaders" beat copy-everyone in only 2 of 7 years. Last year's best performers did not stay
+best: their good results looked more like luck (or one stock's run) than repeatable skill. The leaders
+also make few trades per year in these 7 stocks (1-36), so samples are small - **re-run as more stocks
+are added before drawing a final conclusion.**
+
 ## Next steps
 1. Validate industry momentum on the 11 sector ETFs' actual prices.
 2. Expand `congress.py` to the most-traded ~50–100 stocks (or a bulk data source) for fair member rankings.

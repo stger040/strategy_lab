@@ -13,6 +13,7 @@ Nothing here places trades. It reads public data and prints tables.
 | `stratlab/factors.py` | Do momentum, profitability ("quality"), value, industry-momentum rotation and a 10-month trend filter beat the market, net of costs, over 1964–now, after the ideas were published (1994–now), and recently (2010–now)? | Ken French Data Library (free, survivorship-bias-free, back to 1926) |
 | `stratlab/factors.py --robust` | Is industry momentum a fluke of one parameter choice? (sweeps # of industries held × lookback, on 10 and 49 industries) | Ken French |
 | `stratlab/congress.py` | For every disclosed congressional trade in the given stocks: did the buy/sell beat SPY over 3/6/12 months, from the trade date and from the public filing date ("copycat")? Aggregated by member, party and chamber. | Alpha Vantage `CONGRESS_TRADES` + weekly adjusted prices |
+| `stratlab/copytrade.py` | Walk-forward: rank members on past trades only, copy the top N from the filing date, compare with copying everyone | same as above |
 | `stratlab/data.py` | Downloaders with on-disk caching under `data/` (git-ignored) | |
 
 Findings so far are in [RESULTS.md](RESULTS.md).
