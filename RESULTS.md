@@ -120,11 +120,52 @@ Insider buys do carry information (~2-4 pts/yr better than random dates in the s
 
 Not tradeable as a standalone strategy.
 
+## 8. Replicating return claims found on GitHub (`python -m stratlab.replicate`)
+
+Swept GitHub for repos claiming market-beating returns, replicated 9 rules with Yahoo daily data
+(leveraged ETFs simulated back to 1985 as 3x index - T-bill financing - expense; simulation matches real
+TQQQ/UPRO since 2010 with 0.999 daily correlation). No hindsight, 0.05% per trade.
+
+| Strategy (source repo) | Claim | Full history | 2010+ | 2018+ | Max drawdown |
+|---|---|---|---|---|---|
+| SPY buy & hold | - | 11.3% (1980+) | 13.7% | 13.6% | -55% |
+| LRS: TQQQ above 200d SMA (whiplash9102) | ~33% | 19.3% (1985+) | 26.9% | 28.6% | **-95%** |
+| Traffic light 250d SMA (japan733) | - | 20.9% | 27.8% | 24.3% | -87% |
+| IBS mean reversion TQQQ (CazSyd) | 31% | 23.2% (1999+, sim) | 17.5% (real) | 23.7% | -71% (sim) / -39% (real) |
+| **Tuesday/Wednesday dip rule TQQQ (Ryan-Kung)** | ~30% | **28.5% (1999+)** | 28.0% | 37.6% | -76% (sim) / -39% (real) |
+| GEM dual momentum (alexjansenhome) | ~15-17% | 8.9% (2004+) | 7.7% | 7.8% | -34% |
+| VAA-G4 (sk1nny1egend) | high, low DD | 9.5% (2004+) | 4.4% | 4.9% | -26% |
+| HFEA 55/45 UPRO/TMF (brandonros) | very high | 17.5% (1986+) | 21.4% | 10.3% | -69% (2022: -63%) |
+| Sell in May (control) | none | 8.9% | 8.2% | 6.2% | -34% |
+
+- **Trend-filtered leverage (LRS, traffic light, HFEA) beats SPY on paper only by accepting -70% to -95% crashes.** The ~33% claim relies on starting in 2010; from 1985 it is 19% with a -95% drawdown.
+- **Asset-allocation rotations (GEM, VAA) underperform SPY in every window since 2004.**
+- **The one real effect: short-term mean reversion in the Nasdaq-100** (buy at the close after down days / weak closes, exit on the first strong day). It is the same effect behind the Tuesday rule and IBS.
+
+Stress tests of the Tuesday rule (CAGR 1999+ / 2010+ / 2018+):
+
+| Variant | 1999+ | 2010+ | 2018+ | Max DD |
+|---|---|---|---|---|
+| Original (Tue/Wed, 2 down days, 3x) | 28.5% | 28.0% | 37.6% | -76% |
+| Any weekday | 25.5% | 25.9% | 26.0% | -89% |
+| **Enter one day late** | **9.8%** | 12.1% | 9.6% | -85% |
+| Costs 0.20%/side | 23.1% | 22.9% | 31.7% | -78% |
+| No leverage (QQQ), in market 19% of days | 11.8% | 10.0% | 13.7% | -34% |
+| QQQ buy & hold | 10.3% | 17.9% | 18.0% | -83% |
+| S&P 500 3x, 1980-1998 (untested era) | 14.1% vs SPY 15.7% | | | -63% |
+| After publication (Sep 2024+), real TQQQ | 23.2% (TQQQ hold 16.1%) | | | -27% |
+
+Verdict: the edge is real since ~2000, survives costs and publication, but (1) it **only exists if you buy
+at the same day's close** (MOC order placed minutes before 4pm) - one day late it is gone; (2) it did **not
+work before 2000** on the S&P 500; (3) leveraged versions carry -40% to -76% drawdowns. Candidate for
+**paper trading**, not real money yet.
+
 ## Overall conclusion so far
 Factor tilts, Congress copying, sector rotation on real ETFs and insider buying all fail to reliably
 beat a plain S&P 500 index fund after costs, using tradable instruments and no hindsight.
 
 ## Next steps
-1. Expand `congress.py` to the most-traded ~50-100 stocks for fair member rankings.
-2. Paper-trade any candidate for 2-3 months before real money. Until one survives, a plain index fund
+1. Paper-trade the Nasdaq dip rule (MOC orders at 3:50pm ET) for 3+ months; compare live fills to backtest.
+2. Expand `congress.py` to the most-traded ~50-100 stocks for fair member rankings.
+3. Paper-trade any candidate for 2-3 months before real money. Until one survives, a plain index fund
    (SPY/VOO) remains the benchmark to beat.
