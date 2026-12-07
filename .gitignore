@@ -1,0 +1,8 @@
+# downloaded / cached market data (re-fetched by the scripts)
+data/
+# secrets
+.env
+*.pem
+__pycache__/
+*.pyc
+.venv/

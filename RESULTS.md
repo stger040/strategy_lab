@@ -1,0 +1,58 @@
+# Results (data through Sep 2026; run 2026-12-07)
+
+Not investment advice. Backtests are hypothetical; past performance doesn't guarantee future results.
+
+## 1. Rules-based strategies vs the US stock market (Ken French data, net of costs)
+
+Excess return = strategy CAGR minus market CAGR per year. "10y wins" = share of rolling
+10-year windows in which the strategy beat the market.
+
+| Strategy | 1964–2026 | 1994–2026 (post-publication) | 2010–2026 | Max drawdown | 10y wins (1994+) |
+|---|---|---|---|---|---|
+| Market (index fund) | 10.8%/yr | 10.9%/yr | 14.1%/yr | −50% | — |
+| Momentum, top 10% of stocks | +4.6% | +1.9% | +1.9% | −52% | 46% |
+| Profitability, top 20% | +0.9% | +1.0% | +0.6% | −43% to −50% | 95% |
+| Value, cheapest 20% | +3.5% | +1.6% | −0.2% | −58% | 47% |
+| Blend of the three | +3.4% | +2.0% | +1.3% | −50% | 65% |
+| **Industry momentum (top 3 of 10, 12-mo lookback, monthly)** | **+1.8%** | **+2.3%** | **+1.3%** | **−40%** | **99%** |
+| Market + 10-month trend filter (→ T-bills) | −0.8% | −0.8% | −5.0% | **−18% to −24%** | 64% |
+
+**Robustness (industry momentum, excess %/yr):** with a 12-month lookback every variant
+tested was positive in every period — 10 industries/top 2–4: +0.8 to +2.6; 49 industries/top
+5–12: +1.1 to +5.3. Shorter (6- and 9-month) lookbacks were fragile and often negative after 2010.
+
+**Takeaways**
+* Single factors decayed after publication; momentum and value alone beat the market in only
+  ~half of post-1994 10-year windows.
+* 12-month industry momentum was the most consistent edge found: modest (+1–2.5%/yr) but robust.
+  Implementable with the 11 Select Sector SPDR ETFs — **not yet validated on actual ETF prices**.
+* The trend filter is insurance: it roughly halves the worst drawdown but cost ~5%/yr in the
+  2010–2026 bull market.
+* Expect multi-year stretches of underperformance (e.g. industry momentum +8% vs market +27% in 2023).
+* Monthly rotation creates short-term gains: better suited to a tax-advantaged account.
+
+## 2. Simple SPY trend-following (Alpha Vantage weekly data, 2003–2026)
+
+SPY above its 10-month average → hold SPY, else IEF (7–10y Treasuries): 9.9%/yr vs 10.9% buy-and-hold,
+max drawdown −25% vs −51%. It failed in 2022 (−24%) because bonds fell too — T-bills are the better
+fallback (used in section 1).
+
+## 3. Congress vs SPY — pilot on NVDA (485 trades, 71 members, 2016–2026)
+
+| | Trades | Beat SPY over 12m | Avg 12m edge | Copycat 12m edge (from filing date) |
+|---|---|---|---|---|
+| All | 485 | 53% | +8.6% | +3.7% |
+| Democrats / Republicans | 309 / 175 | 50% / 59% | +10.4% / +5.1% | +3.4% / +4.3% |
+| House / Senate | 390 / 95 | 51% / 65% | +4.0% / +28.2% | −1.8% / +27.2% |
+
+**Caution:** NVDA rose enormously, so buyers look brilliant and sellers look foolish. Per-member
+rankings need trades across hundreds of stocks before they say anything about skill.
+
+**Real-money check:** NANC (ETF copying Democrats' disclosed trades) returned +95.6% from launch
+(Feb 2023) to 2026-12-04 vs +87.4% for SPY, about +2%/yr after fees, largely explained by its heavy
+tech weighting. KRUZ (the Republican version) stopped trading in March 2025.
+
+## Next steps
+1. Validate industry momentum on the 11 sector ETFs' actual prices.
+2. Expand `congress.py` to the most-traded ~50–100 stocks (or a bulk data source) for fair member rankings.
+3. Paper-trade the best candidate for 2–3 months before any real money.
