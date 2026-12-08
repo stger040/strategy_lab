@@ -160,6 +160,28 @@ at the same day's close** (MOC order placed minutes before 4pm) - one day late i
 work before 2000** on the S&P 500; (3) leveraged versions carry -40% to -76% drawdowns. Candidate for
 **paper trading**, not real money yet.
 
+## 9. Regime detector test bench (`python -m stratlab.regimes`)
+
+Real-time detectors (only past data) scored against hindsight "truth" labels (20% peak/trough bull/bear
+dating; centered-window volatility). Settings tuned on <=2005, scored on 2006-2026 (walk-forward).
+S&P 500, Nasdaq-100, AAPL, MSFT, JPM, XOM, NVDA.
+
+**Calm vs volatile: detectable, fast, reliable.**
+- 20-day vol vs its 1-year median agrees with hindsight ~74% of days on every asset, notices a change in
+  ~3-9 trading days, with ~1% price move before detection.
+- HMM "volatile" calls are right 87-100% of the time when made, but catch only 10-44% of volatile days.
+
+**Bull vs bear: detectable only late, with many false alarms.**
+- "Always say bull" already agrees 68-90% of days, so raw agreement is not the measure. What matters:
+  - 200-day average catches 51-87% of bear days, but is right only 38-55% when it says bear (most dips
+    are corrections, not bear markets).
+  - It notices a turn after a median 10-43 trading days, by which point price has moved 10-17%.
+- The real-time 20% rule makes the fewest false switches but is the slowest (median move before detection 17-20%).
+- HMM reacts in 3-16 days but flips 8-15 times a year (it is really a volatility detector).
+
+Implication: build strategies around the volatility regime (fast and reliable) and treat trend as a slow
+background filter. No detector predicted a regime change before it started.
+
 ## Overall conclusion so far
 Factor tilts, Congress copying, sector rotation on real ETFs and insider buying all fail to reliably
 beat a plain S&P 500 index fund after costs, using tradable instruments and no hindsight.
