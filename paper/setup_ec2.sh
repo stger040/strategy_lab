@@ -22,9 +22,12 @@ chmod +x $APP/paper/*.sh
 
 # 4. IB Gateway (stable, bundled Java) into ~/Jts/ibgateway/<version>
 if [ ! -f $H/Jts/ibgateway/VERSION ]; then
-  curl -fsSLo /tmp/ibgw.sh https://download2.interactivebrokers.com/installers/ibgateway/stable-standalone/ibgateway-stable-standalone-linux-x64.sh
-  chmod +x /tmp/ibgw.sh
-  $U /tmp/ibgw.sh -q -dir $H/Jts/ibgateway/_new
+  # /tmp is a small RAM disk on this server: download and unpack on the main disk instead
+  T=$H/.cache/ibgw-install; $U mkdir -p $T
+  $U curl -fsSLo $T/ibgw.sh https://download2.interactivebrokers.com/installers/ibgateway/stable-standalone/ibgateway-stable-standalone-linux-x64.sh
+  chmod +x $T/ibgw.sh
+  $U env TMPDIR=$T INSTALL4J_TEMP=$T $T/ibgw.sh -q -dir $H/Jts/ibgateway/_new
+  rm -rf $T
   VER=$(ls $H/Jts/ibgateway/_new/jars | sed -n 's/^twslaunch-\([0-9]*\)\.jar$/\1/p' | head -1)
   [ -n "$VER" ] || { echo "could not detect Gateway version"; ls $H/Jts/ibgateway/_new/jars; exit 1; }
   rm -rf $H/Jts/ibgateway/$VER && mv $H/Jts/ibgateway/_new $H/Jts/ibgateway/$VER
@@ -34,7 +37,7 @@ fi
 # 5. IBC (logs in automatically, keeps the Gateway running)
 if [ ! -d /opt/ibc ]; then
   URL=$(curl -fsSL https://api.github.com/repos/IbcAlpha/IBC/releases/latest | grep -o 'https://[^"]*IBCLinux[^"]*\.zip' | head -1)
-  curl -fsSLo /tmp/ibc.zip "$URL" && mkdir -p /opt/ibc && unzip -oq /tmp/ibc.zip -d /opt/ibc
+  curl -fsSLo $H/.cache/ibc.zip "$URL" && mkdir -p /opt/ibc && unzip -oq $H/.cache/ibc.zip -d /opt/ibc && rm -f $H/.cache/ibc.zip
   chmod +x /opt/ibc/*.sh /opt/ibc/scripts/*.sh
 fi
 
