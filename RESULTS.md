@@ -182,6 +182,31 @@ S&P 500, Nasdaq-100, AAPL, MSFT, JPM, XOM, NVDA.
 Implication: build strategies around the volatility regime (fast and reliable) and treat trend as a slow
 background filter. No detector predicted a regime change before it started.
 
+## 10. Regime switching: regimes connected to strategies (`python -m stratlab.switching`)
+
+Regime at each close = volatility (20d vol vs 1y median) x trend (200-day average) -> 4 regimes.
+Strategy library (unlevered): hold, trend50, dip, IBS, cash. Every January the system picks, for each
+regime, the strategy with the best past average return in that regime (past data only), then trades it
+all year. Costs 0.05%/switch.
+
+| Asset (eval period) | Buy & hold CAGR | 4-regime switching | Vol-only switching | Best single strategy | Sharpe (switch / B&H) | Max DD (switch / B&H) |
+|---|---|---|---|---|---|---|
+| S&P 500 (1988-) | 11.2% | -0.4% | -2.0% | -0.9% | 0.70 / 0.68 | -47% / -55% |
+| Nasdaq-100 (1994-) | 14.2% | +0.3% | +1.7% | -1.9% | 0.70 / 0.63 | -72% / -83% |
+| AAPL (1989-) | 20.7% | +1.8% | +8.5% | -1.0% | 0.78 / 0.66 | -67% / -82% |
+| MSFT (1995-) | 18.1% | +1.4% | +1.9% | +0.0% | 0.79 / 0.69 | -65% / -69% |
+| JPM (1989-) | 13.1% | -2.6% | -4.3% | -0.4% | 0.47 / 0.52 | -72% / -74% |
+| XOM (1988-) | 11.1% | +6.6% | +3.7% | +3.0% | 1.05 / 0.55 | -43% / -62% |
+| NVDA (2008-) | 31.4% | +5.5% | -1.8% | -5.4% | 0.92 / 0.80 | -78% / -82% |
+
+- 4-regime switching beat buy & hold in 5/7 assets (avg +1.8%/yr), had a better Sharpe in 6/7 and a
+  smaller max drawdown in 7/7. It beat "best single strategy" in 6/7, so the regimes add value.
+- The learned mapping is stable and intuitive: **hold in bull regimes; switch to dip-buying/IBS or cash in
+  bear regimes** (Nasdaq: dip/IBS in bear-volatile since 2003).
+- The hindsight-cheat version looks 1.5-22 pts/yr better than the honest one: the gap a peeking backtest adds.
+- Gains on the two indices are small (-0.4% / +0.3%); most of the benefit is lower drawdown, not higher return.
+  7 assets is a small sample; single-stock wins (XOM, NVDA) may be luck.
+
 ## Overall conclusion so far
 Factor tilts, Congress copying, sector rotation on real ETFs and insider buying all fail to reliably
 beat a plain S&P 500 index fund after costs, using tradable instruments and no hindsight.
