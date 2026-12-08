@@ -207,6 +207,33 @@ all year. Costs 0.05%/switch.
 - Gains on the two indices are small (-0.4% / +0.3%); most of the benefit is lower drawdown, not higher return.
   7 assets is a small sample; single-stock wins (XOM, NVDA) may be luck.
 
+## 11. Breadth, transfer and leverage tests (`python -m stratlab.breadth`)
+
+83 large US stocks (large caps circa 2000-2005, incl. later laggards), all scored 2006-2026.
+
+| Method | Avg excess/yr vs B&H | Beat B&H return | Better Sharpe | Smaller max DD |
+|---|---|---|---|---|
+| Honest walk-forward regime switching | -1.0% | 33% | 41% | 82% |
+| Transfer: mapping overfit on S&P+Nasdaq 1980-2005, frozen | -1.5% | 18% | 19% | 47% |
+| Best single strategy | -0.6% | 17% | 23% | 47% |
+
+Equal-weight portfolio of all 83: buy & hold 13.5%/yr (Sharpe 0.76, max DD -51%) vs honest switching
+11.6%/yr (Sharpe 0.87, max DD -28%; 2008: -9.6% vs -29.9%). The transfer version lagged significantly
+(t = -3.8). **The 7-asset gains in section 10 did not generalize: on individual stocks, regime switching
+is a drawdown reducer that costs ~2%/yr of return, and the deliberately overfit mapping did not transfer.**
+
+Leverage on the index versions (borrow at T-bill + 1.5%):
+
+| | CAGR | vs B&H | max DD | B&H max DD |
+|---|---|---|---|---|
+| S&P 500 switching x1.25, 1988- | 11.9% | +0.8% | -56% | -55% |
+| S&P 500 switching x1.25, 2006- | 10.6% | -0.2% | -56% | -55% |
+| Nasdaq-100 switching x1.25, 1994- | 16.3% | +2.1% | -81% | -83% |
+| Nasdaq-100 switching x1.25, 2006- | 17.4% | +2.2% | -42% | -53% |
+
+Only the Nasdaq-100 index version, lightly levered, beat buy & hold on both return and drawdown in both
+periods. One asset = weak evidence -> paper trade only (`from stratlab.switching import today; today()`).
+
 ## Overall conclusion so far
 Factor tilts, Congress copying, sector rotation on real ETFs and insider buying all fail to reliably
 beat a plain S&P 500 index fund after costs, using tradable instruments and no hindsight.

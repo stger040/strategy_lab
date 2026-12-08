@@ -149,3 +149,22 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def today(symbol: str = "QQQ", leverage: float = 1.25) -> None:
+    """Paper-trading signal: refresh prices, show today's regime, this year's walk-forward mapping and the
+    target exposure for the next session.  python -c "from stratlab.switching import today; today()" """
+    import yfinance as yf
+    from .replicate import load
+    d = load()
+    o = yf.download(symbol, start="1999-01-01", auto_adjust=True, progress=False)
+    o.columns = o.columns.get_level_values(0)
+    asset, rf = o["Close"].pct_change(), d["rf"].reindex(o.index).ffill().fillna(0)
+    P, reg = positions(o), regimes(o["Close"])
+    _, maps = walk_forward(P, reg, asset, rf)
+    y = max(maps)
+    strat = maps[y].get(reg.iloc[-1], "hold")
+    pos = P[strat].iloc[-1]
+    print(f"{symbol} close {o.index[-1]:%Y-%m-%d}: regime = {reg.iloc[-1]} -> strategy '{strat}' -> "
+          f"position {pos:.0f} x leverage {leverage} = target exposure {pos * leverage:.2f}x")
+    print(f"{y} mapping (learned from past data only): {maps[y]}")
