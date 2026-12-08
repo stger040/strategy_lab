@@ -13,7 +13,7 @@ sysctl -qw vm.swappiness=10
 # 2. system packages: virtual display + libraries the Gateway GUI needs, Python venv
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q xvfb unzip python3-venv libxtst6 libxrender1 libxi6 libxrandr2 fontconfig
+apt-get install -y -q --no-install-recommends xvfb unzip python3-venv libxtst6 libxrender1 libxi6 libxrandr2 fontconfig
 
 # 3. code + Python environment
 $U bash -c "[ -d $APP ] || git clone -q https://github.com/stger040/strategy_lab $APP; cd $APP && git pull -q"
