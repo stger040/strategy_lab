@@ -71,6 +71,7 @@ cat > /etc/systemd/system/paper-trader.service <<UNIT
 Description=QQQ regime-switching paper trader
 [Service]
 Type=oneshot
+TimeoutStartSec=600
 User=ubuntu
 WorkingDirectory=$APP
 Environment=TZ=America/Chicago
@@ -82,6 +83,7 @@ Description=Run the paper trader before the close
 [Timer]
 OnCalendar=Mon..Fri 12:40 America/New_York
 OnCalendar=Mon..Fri 15:38 America/New_York
+OnCalendar=Mon..Fri 16:20 America/New_York
 [Install]
 WantedBy=timers.target
 UNIT

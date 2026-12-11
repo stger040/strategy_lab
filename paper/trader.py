@@ -24,6 +24,7 @@ import datetime as dt
 import math
 import os
 import sys
+import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -100,6 +101,19 @@ def record_fills(ib: IB) -> None:
 
 
 def main() -> None:
+    """Retry wrapper: a stuck or refused Gateway connection must never hang the run (it blocks the next
+    timer run) or silently skip a day. Each attempt re-checks the time window and working orders."""
+    for attempt in range(1, 4):
+        try:
+            return run()
+        except (ConnectionError, TimeoutError, OSError) as e:
+            say(f"attempt {attempt} failed: {type(e).__name__}: {e}")
+            time.sleep(45)
+    say("GIVING UP after 3 attempts")
+    sys.exit(1)
+
+
+def run() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbol", default="QQQ")
     ap.add_argument("--leverage", type=float, default=1.25)
@@ -110,7 +124,8 @@ def main() -> None:
     a = ap.parse_args()
 
     ib = IB()
-    ib.connect("127.0.0.1", a.port, clientId=17, timeout=30)
+    ib.RequestTimeout = 30                       # requests raise instead of waiting forever
+    ib.connect("127.0.0.1", a.port, clientId=100 + os.getpid() % 800, timeout=30)
     acct = paper_only(ib)
     c = Stock(a.symbol, "SMART", "USD", primaryExchange="NASDAQ")
     ib.qualifyContracts(c)
@@ -128,6 +143,11 @@ def main() -> None:
     if close is None:
         say("market closed today - nothing to do"); ib.disconnect(); return
     mins = (close - now).total_seconds() / 60
+    if mins < 0 and not a.force:                 # after the close: record fills + end-of-day value
+        record_fills(ib)
+        log("eod", {"date": now.date().isoformat(), "net_liq": round(net_liq(ib, acct), 2),
+                    "shares": held(ib, acct, a.symbol)})
+        say("after close: fills and end-of-day value recorded"); ib.disconnect(); return
     if not (WINDOW[0] <= mins <= WINDOW[1]) and not a.force:
         say(f"{mins:.0f} min to the close - outside the {WINDOW} window, nothing to do"); ib.disconnect(); return
 
@@ -145,6 +165,10 @@ def main() -> None:
     action = ("BUY" if delta > 0 else "SELL") if (trade and delta) else "NONE"
     status = "dry-run" if a.dry_run else "-"
 
+    working = [t for t in ib.reqAllOpenOrders() if t.contract.symbol == a.symbol]
+    if working and action != "NONE":
+        status = f"skipped: {len(working)} order(s) already working"
+        action = "NONE"
     if action != "NONE" and not a.dry_run:
         o = Order(action=action, totalQuantity=abs(delta), orderType="MOC", tif="DAY", account=acct)
         t = ib.placeOrder(c, o)
