@@ -234,6 +234,46 @@ Leverage on the index versions (borrow at T-bill + 1.5%):
 Only the Nasdaq-100 index version, lightly levered, beat buy & hold on both return and drawdown in both
 periods. One asset = weak evidence -> paper trade only (`from stratlab.switching import today; today()`).
 
+## 12. A 20-strategy "TradingView" library, regime by regime (`python -m stratlab.library [nasdaq]`)
+
+Twenty textbook strategies (trend: SMA200, golden cross, EMA/MACD crosses, Donchian/Turtle, 12-month
+momentum, Supertrend, Keltner; mean reversion: RSI(2), RSI(14), Bollinger, IBS, Double 7s, 3 down days,
+Williams %R; risk: vol targeting, low-vol filter; calendar: turn of month). Long or cash, signal at the
+close, 0.05%/side, TRAIN 1985-2005 vs TEST 2006-2026, S&P 500 with dividends and Nasdaq-100.
+
+- **Nothing beats buy & hold on return in either period on the S&P 500.** Best TEST CAGRs: Williams %R(2)
+  11.6% (but 7.6% in TRAIN), buy & hold 10.8%, IBS 10.6% (3.5% in TRAIN). Trend rules cut the worst
+  drawdown from -55% to -20/-35% at a cost of 2-4 points a year.
+- **By regime, buy & hold earns the MOST in "bear volatile" (+20%/yr in both periods)** - the scary regime
+  holds the rebounds, so every exit rule loses there. No strategy beat buy & hold in a regime in both
+  periods with |t| > 2; the "*" wins are all in "bear calm" (3% of days, t < 1.5).
+- **Regime switching with the full library** (walk-forward pick by past average return): S&P TEST 10.3% vs
+  10.8% B&H (t -0.4), Nasdaq 12.5% vs 15.0%. The **prior map written down before running** (hold / RSI(2) /
+  SMA200 / RSI(2)) halved drawdowns (-23% vs -55%) but lost 3 points a year in TEST (t -1.2 S&P, -1.8 Nasdaq).
+- Nasdaq-100 TEST: IBS 15.3% and Williams %R 14.6% CAGR vs 15.0% B&H while invested only ~30% of the time
+  (Sharpe ~1.0 vs 0.75) - the same post-2000 Nasdaq short-term reversal found in section 8, and still weak
+  before 2006.
+
+## 13. News-based strategies (`python -m stratlab.news`)
+
+Free headline APIs either keep only recent news (Financial Datasets) or paywall history (Alpha Vantage),
+so the tests use research-grade news series with decades of history:
+SF Fed Daily News Sentiment Index (24 newspapers, 1980+; tested with 1-day and 5-day lags), daily Economic
+Policy Uncertainty (newspaper-based, FRED, 1985+), and scheduled news: 243 FOMC announcement days
+(federalreserve.gov, 1994+) and jobs-report Fridays.
+
+- **News sentiment does not predict the market.** Correlation of sentiment (level or 1-month change) with
+  the next month's S&P return: -0.05 to -0.08 in both periods (noise, slightly contrarian). All eight
+  sentiment rules (trend, level, contrarian) trail buy & hold in TEST, t -1.6 to -2.4; best is
+  "sentiment above its 1-year median": 6.1% vs 10.8%, smaller drawdown (-19%).
+- **Policy uncertainty:** going to cash when uncertainty is high costs 2.6 points/yr (t -1.1); buying
+  after uncertainty spikes is worse (t -2.6). The news is in the price by the time it is in the paper.
+- **FOMC announcement days are the one real news effect - and it has faded.** S&P average on announcement
+  day +0.21% (1994-2005), +0.56% (2006-2014, t +3.0, 44% of ALL S&P gains came on ~8 days a year), but
+  +0.10% since 2015 (t +0.5, 5% of gains). Holding only on FOMC days: Sharpe 1.0-2.5 but ~3% invested,
+  so 3-5% CAGR. Consistent with the published pre-FOMC drift (Lucca & Moench 2015) disappearing after
+  publication. Jobs-report Fridays: +0.24% before 2006, nothing since.
+
 ## Overall conclusion so far
 Factor tilts, Congress copying, sector rotation on real ETFs and insider buying all fail to reliably
 beat a plain S&P 500 index fund after costs, using tradable instruments and no hindsight.
