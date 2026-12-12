@@ -274,6 +274,33 @@ Policy Uncertainty (newspaper-based, FRED, 1985+), and scheduled news: 243 FOMC 
   so 3-5% CAGR. Consistent with the published pre-FOMC drift (Lucca & Moench 2015) disappearing after
   publication. Jobs-report Fridays: +0.24% before 2006, nothing since.
 
+## 14. IBS and Williams %R(2) on individual Nasdaq-100 stocks (`python -m stratlab.nasdaq_stocks`)
+
+127 stocks: today's Nasdaq-100 plus earlier members still trading (survivorship bias: no delisted names;
+it inflates buy & hold and strategy alike). TRAIN 1996-2005, TEST 2006-2026.
+
+- **Stock by stock the signal is real but too rarely invested:** in TEST the average return on invested
+  days is +0.16% vs +0.09% on an average day (higher for 90% of stocks), but invested only ~30-40% of the
+  time, so only 25-28% of stocks beat their own buy & hold (median -3 to -5 points/yr; 50% before 2006).
+- **Tradeable portfolio** (each day equal weight in every stock with an active signal; ~35-45 stocks,
+  turnover ~100%/day for IBS, ~70% for %R) vs equal-weight buy & hold of all stocks (20.3%/yr TEST):
+
+  | | before costs | 0.05%/side | 0.15%/side | break-even cost/side |
+  |---|---|---|---|---|
+  | IBS 1996-2005 | 100% | 79% | 43% | - |
+  | IBS 2006-2026 | 33.6% (t +6.1) | 18.2% | -7.6% | 0.044% |
+  | IBS 2015-2026 | 27.1% vs 21.1% | 12.4% | -12.1% | 0.022% |
+  | %R 2006-2026 | 27.3% (t +2.9) | 16.3% | -3.0% | 0.035% |
+  | %R 2015-2026 | 23.8% vs 21.1% | 13.1% | -5.5% | 0.016% |
+
+- With the signal one day late (stand-in for computing it before the close) break-even falls to
+  0.015-0.03%/side. Market-on-close orders avoid the spread, but at IB's $0.35 minimum per order a
+  $100k account trading ~40 positions a day pays ~0.014%/side - at break-even since 2015.
+- **Verdict:** the short-term reversal exists stock by stock, but it has shrunk ~3x since the 1990s and
+  now pays only for near-zero-cost execution. On the single QQQ ETF (section 12, paper trader) it needs
+  ~1 trade every few days instead of ~40 a day, which is why the index version survives costs and the
+  stock version does not.
+
 ## Overall conclusion so far
 Factor tilts, Congress copying, sector rotation on real ETFs and insider buying all fail to reliably
 beat a plain S&P 500 index fund after costs, using tradable instruments and no hindsight.
