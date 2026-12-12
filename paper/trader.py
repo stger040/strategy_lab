@@ -23,6 +23,7 @@ import csv
 import datetime as dt
 import math
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -100,20 +101,51 @@ def record_fills(ib: IB) -> None:
                       "commission": getattr(fl.commissionReport, "commission", "")})
 
 
+def restart_gateway(reason: str) -> None:
+    """Restart the ibgateway service (IBC logs back in to paper by itself) and wait for it to come up.
+    Needs the narrow sudoers rule installed by setup_ec2.sh."""
+    say(f"RESTARTING IB Gateway: {reason}")
+    log("health", {"time_ct": dt.datetime.now(CT).strftime("%Y-%m-%d %H:%M:%S"), "event": "restart",
+                   "detail": reason[:200]})
+    subprocess.run(["sudo", "-n", "/usr/bin/systemctl", "restart", "ibgateway"], check=True, timeout=90)
+    time.sleep(90)
+
+
+def probe(port: int) -> str | None:
+    """None if the Gateway answers API requests for a paper account, else the error."""
+    ib = IB()
+    ib.RequestTimeout = 20
+    try:
+        ib.connect("127.0.0.1", port, clientId=900 + os.getpid() % 90, timeout=20)
+        accts = ib.managedAccounts()
+        if not accts or not all(x.startswith("DU") for x in accts):
+            return f"not a paper account: {accts}"
+        net_liq(ib, accts[0])
+        return None
+    except Exception as e:                                   # noqa: BLE001 - any failure = unhealthy
+        return f"{type(e).__name__}: {e}"
+    finally:
+        ib.disconnect()
+
+
+def health(port: int) -> None:
+    """Check the Gateway; restart it once if it does not answer. Run by the timer before each trading run."""
+    err = probe(port)
+    if err is None:
+        say("health: Gateway OK"); return
+    restart_gateway(f"health check failed: {err}")
+    err = probe(port)
+    log("health", {"time_ct": dt.datetime.now(CT).strftime("%Y-%m-%d %H:%M:%S"),
+                   "event": "ok after restart" if err is None else "STILL FAILING", "detail": (err or "")[:200]})
+    say("health: Gateway OK after restart" if err is None else f"health: STILL FAILING after restart: {err}")
+    if err:
+        sys.exit(1)
+
+
 def main() -> None:
     """Retry wrapper: a stuck or refused Gateway connection must never hang the run (it blocks the next
-    timer run) or silently skip a day. Each attempt re-checks the time window and working orders."""
-    for attempt in range(1, 4):
-        try:
-            return run()
-        except (ConnectionError, TimeoutError, OSError) as e:
-            say(f"attempt {attempt} failed: {type(e).__name__}: {e}")
-            time.sleep(45)
-    say("GIVING UP after 3 attempts")
-    sys.exit(1)
-
-
-def run() -> None:
+    timer run) or silently skip a day. After a failed attempt the Gateway is restarted, then the run is
+    retried; each attempt re-checks the time window and already-working orders."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbol", default="QQQ")
     ap.add_argument("--leverage", type=float, default=1.25)
@@ -121,8 +153,25 @@ def run() -> None:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--health", action="store_true", help="check the Gateway, restart it if it does not answer")
     a = ap.parse_args()
+    if a.health:
+        return health(a.port)
+    for attempt in range(1, 4):
+        try:
+            return run(a)
+        except (ConnectionError, TimeoutError, OSError) as e:
+            say(f"attempt {attempt} failed: {type(e).__name__}: {e}")
+            if attempt < 3:
+                try:
+                    restart_gateway(f"trader attempt {attempt} failed: {type(e).__name__}: {e}")
+                except Exception as r:                       # noqa: BLE001
+                    say(f"Gateway restart failed: {r}"); time.sleep(45)
+    say("GIVING UP after 3 attempts")
+    sys.exit(1)
 
+
+def run(a: argparse.Namespace) -> None:
     ib = IB()
     ib.RequestTimeout = 30                       # requests raise instead of waiting forever
     ib.connect("127.0.0.1", a.port, clientId=100 + os.getpid() % 800, timeout=30)

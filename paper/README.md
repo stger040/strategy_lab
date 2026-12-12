@@ -7,6 +7,7 @@ Runs on the EC2 server next to the arb bots, without touching them.
 | `setup_ec2.sh` | one-time install: 2 GB swap, Xvfb, IB Gateway (stable, bundled Java), IBC, Python venv, systemd units |
 | `ibgw-start.sh` | `ibgateway` service: logs IB Gateway into the **paper** account (IBC), API on 127.0.0.1:4002 |
 | `signal_live.py` | today's signal, same code as the backtest (`stratlab.switching`), Yahoo prices |
+| `trader.py --health` | `paper-health.timer` (Mon-Fri 9:00, 12:30, 15:25 ET): if the Gateway API does not answer, restarts the Gateway (it logs back in by itself); the trader also restarts it between retries. Events in `~/paper-logs/health.csv` |
 | `trader.py` | `paper-trader.timer` (Mon-Fri 12:40 and 15:38 ET): acts only 10-25 min before that day's close; sends a market-on-close order to the target share count; refuses any non-paper (non-"DU") account |
 
 Logs (on the server): `~/paper-logs/daily.csv` (signal, net liquidation value, orders), `fills.csv`, `trader.log`.

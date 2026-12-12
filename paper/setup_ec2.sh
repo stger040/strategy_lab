@@ -87,7 +87,31 @@ OnCalendar=Mon..Fri 16:20 America/New_York
 [Install]
 WantedBy=timers.target
 UNIT
+cat > /etc/systemd/system/paper-health.service <<UNIT
+[Unit]
+Description=IB Gateway health check (restarts the Gateway if its API does not answer)
+[Service]
+Type=oneshot
+TimeoutStartSec=400
+User=ubuntu
+WorkingDirectory=$APP
+Environment=TZ=America/Chicago
+ExecStart=/bin/bash -c '$H/paper-venv/bin/python -m paper.trader --health >> $H/paper-logs/health.log 2>&1'
+UNIT
+cat > /etc/systemd/system/paper-health.timer <<UNIT
+[Unit]
+Description=Check IB Gateway before each trading run and after the nightly restart
+[Timer]
+OnCalendar=Mon..Fri 09:00 America/New_York
+OnCalendar=Mon..Fri 12:30 America/New_York
+OnCalendar=Mon..Fri 15:25 America/New_York
+[Install]
+WantedBy=timers.target
+UNIT
+# the trader/health check (user ubuntu) may restart the Gateway, and nothing else
+echo 'ubuntu ALL=(root) NOPASSWD: /usr/bin/systemctl restart ibgateway' > /etc/sudoers.d/paper-ibgateway
+chmod 440 /etc/sudoers.d/paper-ibgateway && visudo -cf /etc/sudoers.d/paper-ibgateway
 $U mkdir -p $H/paper-logs
 systemctl daemon-reload
-systemctl enable --now xvfb.service
+systemctl enable --now xvfb.service paper-health.timer
 echo "setup done. Gateway version $(cat $H/Jts/ibgateway/VERSION)."
